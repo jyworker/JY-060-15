@@ -30,21 +30,25 @@ public class LoginServiceImpl implements LoginService {
         Map<String, String> map = new HashMap<>();
         if (!codeServer.checkKaptcha(loginForm.getUuid(), loginForm.getCode())) {
             map.put("success_message", "验证码不正确");
-            //System.out.println(loginForm);
             return map;
         }
         
         UsernamePasswordAuthenticationToken authenticationToken =
                 new UsernamePasswordAuthenticationToken(loginForm.getUsername(),loginForm.getPassword());
 
-        Authentication authenticate = authenticationManager.authenticate(authenticationToken);//如果登录失败会自动报异常
+        Authentication authenticate = authenticationManager.authenticate(authenticationToken);
         
         UserDetailsImpl loginuser = (UserDetailsImpl) authenticate.getPrincipal();
         
         User user = loginuser.getUser();
-        String jwt = JwtUtil.createJWT(user.getId().toString());
+        String userId = user.getId().toString();
+        String accessToken = JwtUtil.createAccessToken(userId);
+        String refreshToken = JwtUtil.createRefreshToken(userId);
+        
         map.put("success_message", "success");
-        map.put("token", jwt);
+        map.put("token", accessToken);
+        map.put("access_token", accessToken);
+        map.put("refresh_token", refreshToken);
         return map;
     }
 }

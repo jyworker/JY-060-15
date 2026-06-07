@@ -2,6 +2,7 @@ package com.myweb.backend.config.filter;
 
 import com.myweb.backend.mapper.UserMapper;
 import com.myweb.backend.pojo.User;
+import com.myweb.backend.service.TokenBlacklistService;
 import com.myweb.backend.service.impl.utils.UserDetailsImpl;
 import com.myweb.backend.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
@@ -24,6 +25,9 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
     @Autowired
     private UserMapper userMapper;
 
+    @Autowired
+    private TokenBlacklistService tokenBlacklistService;
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull FilterChain filterChain) throws ServletException, IOException {
         String token = request.getHeader("Authorization");
@@ -38,6 +42,19 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
         String userid;
         try {
             Claims claims = JwtUtil.parseJWT(token);
+
+            if (!JwtUtil.isAccessToken(claims)) {
+                filterChain.doFilter(request, response);
+                return;
+            }
+
+            String tokenId = JwtUtil.getTokenId(claims);
+            if (tokenId != null && tokenBlacklistService.isBlacklisted(tokenId)) {
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.getWriter().write("Token has been revoked");
+                return;
+            }
+
             userid = claims.getSubject();
         } catch (Exception e) {
             throw new RuntimeException(e);

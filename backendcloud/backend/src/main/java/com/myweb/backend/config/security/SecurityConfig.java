@@ -49,7 +49,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
                 .authorizeRequests()
-                .antMatchers("/api/user/account/token/", "/api/user/account/register/", "/api/pkmatch/start/game/", "/api/kaptcha.jpg/", "/api/user/getWebInfo/").permitAll()
+                .antMatchers("/api/user/account/token/", "/api/user/account/token/refresh/", "/api/user/account/register/", "/api/pkmatch/start/game/", "/api/kaptcha.jpg/", "/api/user/getWebInfo/").permitAll()
                 .antMatchers(HttpMethod.OPTIONS).permitAll()
                 .anyRequest().authenticated();
         http.addFilterBefore(jwtAuthenticationTokenFilter, UsernamePasswordAuthenticationFilter.class);
